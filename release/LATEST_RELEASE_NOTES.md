@@ -1,15 +1,15 @@
-# aeval v0.5.4
+# aeval v0.5.5
 
-Built: 2026-11-28 12:55:55 UTC
+Built: 2026-12-01 10:10:47 UTC
 
 ## Binary Assets
 
 | Asset | SHA256 | Size (bytes) |
 | --- | --- | ---: |
-| aeval-macos-arm64 | 408fbfec9d843cc16d69d83b0c10fdf519ff9b651774a1062bc6e06232ec2095 | 259596816 |
-| aeval-macos-x86_64 | 218f20a703a82231cff724beb6a93f7790b3e986163ddfb71084583ca5ca7a0e | 354324784 |
-| aeval-linux-x86_64 | 2307c3c456e77cb60bbcf02995beb23214a5ae98326f3d781f516e8a0bf42ecb | 431758096 |
-| aeval-linux-arm64 | a9099fe3a840ffcfa249e8de4b801205b3a9065ef973389962ce8c040d953e24 | 343257920 |
+| aeval-macos-arm64 | 1ce03ce46fd6cdb812bfc7c2a408b13ff1eecc3358627b5c5d67c855c0337e38 | 259598608 |
+| aeval-macos-x86_64 | 4f9e8cbf7b72384fa976e2d42a58b815a2274d3fee8a3ae5e542a939ab137eb6 | 354325904 |
+| aeval-linux-x86_64 | b4aab22489760b69d8583e973b7b0f9a4e250879d86d6430807fea9ed31932a5 | 431759472 |
+| aeval-linux-arm64 | 3957f4f23d0f8e6164bc401490e012b9d9156de9837906346032306ae345667d | 343260688 |
 
 
 ## Public Repository Updates
@@ -65,12 +65,14 @@ OS="$(uname -s | tr '[:upper:]' '[:lower:]')"; ARCH="$(uname -m)"; case "${OS}-$
 - Releases: https://github.com/Agora-Build/aeval/releases
 - Repo: https://github.com/Agora-Build/aeval
 
-## ElevenLabs Popups
+## Native Interruption Tests
 
-- Guarded clicks can dismiss stacked eligible popups one at a time, without
-  relying on promotion copy. Each popup must disappear before dismissal
-  continues, and the original click timeout still applies.
-- Log visible dialog counts, matching dismiss buttons, and dismissal timeouts
-  in the session's `logs/convo_benchmark.log` to diagnose failures like #40882.
-- Alerts and credential prompts are still excluded. Pages with no eligible
-  popups continue to use the ordinary click path.
+- Native `INT_BASIC` selects the interruption trigger from its existing lab
+  sample marker. The wait uses Agent activity captured after the current
+  question playback ends. No trigger option is required in scenario YAML.
+- The configured delay still controls when the material plays. Scoring uses
+  the WAV to check whether it overlapped Agent speech.
+- When an energy detector joins two separate playbacks across a short gap,
+  native scoring now separates them only at a quiet boundary verified in the
+  captured audio. Continuous or ambiguous audio is still not scored by
+  guessing.

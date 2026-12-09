@@ -148,6 +148,68 @@ Authenticated platforms require the corresponding environment variables or a
 saved browser storage state. LiveKit's public example does not require account
 credentials.
 
+## Web Analysis Presets
+
+Select the preset in the scenario's `analysis.preset`:
+
+- `config/analysis_presets/web_hook.yaml` uses browser events, acoustic VAD,
+  and Whisper for a browser-hook recording.
+- `config/analysis_presets/web_native.yaml` uses the same WAV-timeline timing
+  as `native_loopback.yaml` and adds Whisper text to the measured turns. It
+  requires the native capture manifest and playback artifacts. Use
+  `native_loopback.yaml` for native timing without transcription.
+
+Both named web presets preserve timing analysis when Whisper is unavailable.
+`analysis/metrics.json` records the effective preset and transcription outcome
+in `analysis_execution`. A failed or disabled transcript is not evidence that
+the agent was silent. The dedicated `lab_int_false*.yaml` presets still apply
+to the false-interruption case.
+
+## Recording Evidence and Capture Checks
+
+Web and offline stereo analysis, including DialF recordings, export
+`analysis/reply_evidence.json` (`aeval.reply_evidence.v1`). The artifact binds
+the original recording by SHA-256, lists the original sample rate and channel
+mapping, and contains channel-tagged acoustic spans and turn text on the
+recording timeline. Join `turn_index` to `turns.json`'s `index`; use `turn_id`
+when returning downstream results. `analysis_execution.recording_id` and
+`signal_integrity.recording_id` refer to the same recording. For a session with
+multiple recordings, earlier analyses are under `analysis/by_recording/`;
+`analysis/` still holds the final recording's results.
+Completed prompts that could not be mapped to a measured turn are listed in
+`unmatched_playbacks` with an unknown reply and no turn index.
+
+Each expected reply has an independent `speech_status` (`present`, `absent`,
+or `unknown`) and `transcript_status` (`available`, `unavailable`, or
+`not_applicable`). `absent` requires a verified quiet Agent channel across the
+entire reply window, with no intervening caller input; a truncated window or a
+channel with no evidence of working capture yields `unknown`. Presets can
+set `reply_evidence.reply_window_ms` (default `10000`) and
+`reply_evidence.silence_peak_dbfs` (default `-40`). STT-enabled pipelines keep
+timing and capture results on STT failure unless the stage explicitly sets
+`optional: false`.
+
+`analysis/metrics.json` also contains `signal_integrity`, with clipping and
+dropout checks on original-rate decoded samples, per-channel status, and the
+detector version and thresholds. Dropout results are candidates: they need a
+short energy dip with acoustic activity on both sides. For compressed audio,
+clipping describes the decoded waveform, not the signal before encoding.
+`checked` with no findings differs from `unavailable`; `partial` means one
+or more channels could not be checked.
+
+Replay only those checks using saved evidence, optionally with a modified
+`signal_integrity` configuration:
+
+```bash
+./aeval analyze saved-session --signal-integrity-only \
+  --config config/analysis_presets/signal_integrity.yaml
+```
+
+Replay verifies the recording checksum and writes a separate versioned JSON
+file under `analysis/signal_integrity_replay/`. It does not rerun VAD or STT,
+change turn boundaries, or overwrite the original metrics. For recordings
+without the evidence artifact, run normal analysis first.
+
 ## Analyze a Prerecorded Conversation
 
 `aeval analyze` can calculate response latency, interruption latency, and

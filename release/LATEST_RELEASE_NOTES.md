@@ -1,15 +1,15 @@
-# aeval v0.5.5
+# aeval v0.5.6
 
-Built: 2026-12-01 10:10:47 UTC
+Built: 2026-12-09 22:40:42 UTC
 
 ## Binary Assets
 
 | Asset | SHA256 | Size (bytes) |
 | --- | --- | ---: |
-| aeval-macos-arm64 | 1ce03ce46fd6cdb812bfc7c2a408b13ff1eecc3358627b5c5d67c855c0337e38 | 259598608 |
-| aeval-macos-x86_64 | 4f9e8cbf7b72384fa976e2d42a58b815a2274d3fee8a3ae5e542a939ab137eb6 | 354325904 |
-| aeval-linux-x86_64 | b4aab22489760b69d8583e973b7b0f9a4e250879d86d6430807fea9ed31932a5 | 431759472 |
-| aeval-linux-arm64 | 3957f4f23d0f8e6164bc401490e012b9d9156de9837906346032306ae345667d | 343260688 |
+| aeval-macos-arm64 | 8984051e198859705f47d3443cc547a4b6ab1cb425052fe0b1742c1ee87e5476 | 259611856 |
+| aeval-macos-x86_64 | 3655f2a1e07f8fdb50606ee399d2b2c9b433b8c6adf7238bfd426c229752cfec | 354339744 |
+| aeval-linux-x86_64 | 40eb20656618e778d392d440b998cb3fa13dc13c32a6082b61c5b8b21c760a7f | 431773872 |
+| aeval-linux-arm64 | 71be9c35f9bbbf5c21af9fe15bfcf5f0ad4fead40ef45f456f7ef5d1f99e379e | 343273776 |
 
 
 ## Public Repository Updates
@@ -65,14 +65,26 @@ OS="$(uname -s | tr '[:upper:]' '[:lower:]')"; ARCH="$(uname -m)"; case "${OS}-$
 - Releases: https://github.com/Agora-Build/aeval/releases
 - Repo: https://github.com/Agora-Build/aeval
 
-## Native Interruption Tests
+## Recording Evidence and Capture Checks
 
-- Native `INT_BASIC` selects the interruption trigger from its existing lab
-  sample marker. The wait uses Agent activity captured after the current
-  question playback ends. No trigger option is required in scenario YAML.
-- The configured delay still controls when the material plays. Scoring uses
-  the WAV to check whether it overlapped Agent speech.
-- When an energy detector joins two separate playbacks across a short gap,
-  native scoring now separates them only at a quiet boundary verified in the
-  captured audio. Continuous or ambiguous audio is still not scored by
-  guessing.
+- Export `reply_evidence.json` for web and offline stereo recordings, including
+  DialF. It binds the recording and turns to stable IDs and distinguishes
+  confirmed silence, unavailable capture, and speech without a transcript.
+- Report original-rate clipping and dropout candidates in `metrics.json`, with
+  source channels, detector settings, and evidence spans. Replay these checks
+  from saved artifacts with `aeval analyze SESSION --signal-integrity-only`
+  without changing the original metrics or rerunning transcription.
+- Add `web_hook.yaml` and `web_native.yaml`. Native timing still uses the WAV
+  timeline; Whisper adds text after the turns are measured. Record the effective
+  preset and STT outcome, and keep Phase 1 results when Whisper is unavailable.
+- Keep naturalness scoring and the audio judge outside aeval. Vox can hand
+  the saved recording and evidence to Sonda after the evaluation completes.
+
+## Release Qualification Exception
+
+The host provider smoke gate covers LiveKit and Agora for this release.
+ElevenLabs was excluded from the release rerun: the configured test agent
+was unavailable and ended both earlier calls before any prompt could play.
+ElevenLabs live-call behavior is not qualified by this release. All other
+release gates, including Docker LiveKit and both Linux offline analysis checks,
+remain required.

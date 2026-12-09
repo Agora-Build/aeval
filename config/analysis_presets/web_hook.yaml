@@ -1,0 +1,36 @@
+---
+# Browser-hook web runs. Keep the analysis stages aligned with default.yaml.
+cache: true
+parallel: false
+stages:
+  - stage: events
+    config: {}
+  - stage: vad
+    config:
+      acoustic: ten
+      events: true
+      acoustic_config:
+        threshold: 0.6
+  - stage: vad_merger
+    config:
+      merge_strategy: union
+      min_gap_ms: 100
+  - stage: stt
+    config:
+      provider: whisper
+      language: ''
+      optional: true
+  - stage: turn_segmenter
+    config:
+      interruption_tolerance_s: 2.0
+      ambiguity_profile: balanced
+  - stage: metrics_calculator
+    config: {}
+  - stage: html_reporter
+    config:
+      template: default.html.jinja2
+      output: report.html
+  - stage: json_exporter
+    config:
+      pretty: true
+      output: metrics.json

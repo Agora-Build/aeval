@@ -1,15 +1,15 @@
-# aeval v0.5.6
+# aeval v0.5.7
 
-Built: 2026-12-09 22:40:42 UTC
+Built: 2026-12-15 22:32:59 UTC
 
 ## Binary Assets
 
 | Asset | SHA256 | Size (bytes) |
 | --- | --- | ---: |
-| aeval-macos-arm64 | 8984051e198859705f47d3443cc547a4b6ab1cb425052fe0b1742c1ee87e5476 | 259611856 |
-| aeval-macos-x86_64 | 3655f2a1e07f8fdb50606ee399d2b2c9b433b8c6adf7238bfd426c229752cfec | 354339744 |
-| aeval-linux-x86_64 | 40eb20656618e778d392d440b998cb3fa13dc13c32a6082b61c5b8b21c760a7f | 431773872 |
-| aeval-linux-arm64 | 71be9c35f9bbbf5c21af9fe15bfcf5f0ad4fead40ef45f456f7ef5d1f99e379e | 343273776 |
+| aeval-macos-arm64 | 9ea556082616d951f13742528b6632b3803d60f43cd49727af6d18f9c3eb0610 | 259612816 |
+| aeval-macos-x86_64 | 2d0564e4e22ac97d7157bc5a53831027daefff42c8b8a9f81ec4be5642fd95f1 | 354340768 |
+| aeval-linux-x86_64 | 34510f6fff7db3ebe92c3d58b020e71b0895b2e9fef5b19e1a506a3de6e49c91 | 431774624 |
+| aeval-linux-arm64 | 0a07ad9e8211181847f2438668bb0deed87750df98791a17f938e1fae9889f43 | 343273768 |
 
 
 ## Public Repository Updates
@@ -65,26 +65,25 @@ OS="$(uname -s | tr '[:upper:]' '[:lower:]')"; ARCH="$(uname -m)"; case "${OS}-$
 - Releases: https://github.com/Agora-Build/aeval/releases
 - Repo: https://github.com/Agora-Build/aeval
 
-## Recording Evidence and Capture Checks
+## Fixes
 
-- Export `reply_evidence.json` for web and offline stereo recordings, including
-  DialF. It binds the recording and turns to stable IDs and distinguishes
-  confirmed silence, unavailable capture, and speech without a transcript.
-- Report original-rate clipping and dropout candidates in `metrics.json`, with
-  source channels, detector settings, and evidence spans. Replay these checks
-  from saved artifacts with `aeval analyze SESSION --signal-integrity-only`
-  without changing the original metrics or rerunning transcription.
-- Add `web_hook.yaml` and `web_native.yaml`. Native timing still uses the WAV
-  timeline; Whisper adds text after the turns are measured. Record the effective
-  preset and STT outcome, and keep Phase 1 results when Whisper is unavailable.
-- Keep naturalness scoring and the audio judge outside aeval. Vox can hand
-  the saved recording and evidence to Sonda after the evaluation completes.
+- Keep the timing results when the recording evidence cannot be built.
+  `metrics.json` is still written; its `reply_evidence` and
+  `signal_integrity` report `status: failed` with the error type, and no
+  `reply_evidence.json` is written. An earlier run's `reply_evidence.json` in
+  the same folder is removed so it cannot stand in for this recording. When the
+  evidence is built, `reply_evidence.status` is `available`. A corrupt
+  `events.json` no longer stops the metrics.
+- Account storage: a storage file that another run replaces while it is being
+  checked or read is no longer rejected as `AUTH_STATE_PATH_UNSAFE`. Two runs
+  sharing one `storage_file` could fail a login or a checkpoint publication at
+  random. Only hard-linked files (link count above 1) are refused; the owner,
+  permission and file-type checks are unchanged.
 
-## Release Qualification Exception
+## Testing
 
-The host provider smoke gate covers LiveKit and Agora for this release.
-ElevenLabs was excluded from the release rerun: the configured test agent
-was unavailable and ended both earlier calls before any prompt could play.
-ElevenLabs live-call behavior is not qualified by this release. All other
-release gates, including Docker LiveKit and both Linux offline analysis checks,
-remain required.
+- Add the first tests for the recording evidence: how each expected reply is
+  labelled `present`, `absent` or `unknown`, clipping and dropout detection,
+  and replay with `aeval analyze SESSION --signal-integrity-only`.
+- Fix an intermittent failure in the web-native preset test, which compared
+  checksums of two separately written WAV files.

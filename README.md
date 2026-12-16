@@ -197,6 +197,12 @@ clipping describes the decoded waveform, not the signal before encoding.
 `checked` with no findings differs from `unavailable`; `partial` means one
 or more channels could not be checked.
 
+The evidence is auxiliary to the timing results. If building it fails,
+`metrics.json` is still written with its timing results, `reply_evidence` and
+`signal_integrity` report `status: failed` with the error type, and no
+`reply_evidence.json` is written. Otherwise `reply_evidence.status` is
+`available`.
+
 Replay only those checks using saved evidence, optionally with a modified
 `signal_integrity` configuration:
 
